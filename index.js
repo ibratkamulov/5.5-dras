@@ -12,16 +12,17 @@ app.use(cors({credentials:true}))
 app.use(express.json())
 const PORT = process.env.PORT || 4000
 
-///////////////AUTHOR//
+
  connectedDB()
-//author router
+
+
 app.use(authorRouter)
-
-
-///////BOOK/////
-connectedbookDB()
-//router book
 app.use(BookRouter)
+app.use(errorHandler)
+
+app.use((req, res, next) => {
+    res.status(404).json({ msg: "Sahifa topilmadi" });
+});
 
 app.listen(PORT, ()=>{
     console.log("Server Ishladi: "+PORT);

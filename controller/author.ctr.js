@@ -6,7 +6,26 @@ const getAllAuthors = async (req, res, next) => {
         const authors = await AuthorMdel.find()
         res.status(200).json(authors)
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
+    }
+}
+
+
+const search = async (req, res, next) => {
+    try {
+        const {q} = req.query;
+        const authors = await AuthorMdel.find({
+            $or: [
+                { fulName: { $regex: q, $options: "i" } },     
+                { region: { $regex: q, $options: "i" } },     
+                { period: { $regex: q, $options: "i" } },       
+                { bio: { $regex: q, $options: "i" } },          
+                { creativity: { $regex: q, $options: "i" } }   
+            ]
+        })
+        res.status(200).json(authors)
+    } catch (error) {
+        next(error)
     }
 }
 
@@ -21,7 +40,7 @@ const addAuthor = async (req, res, next) => {
 
         res.status(201).json({ msg: "added new author" })
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
     }
 }
 
@@ -35,7 +54,7 @@ const getOneAuthor = async (req, res, next) => {
         }
         res.status(200).json(author)
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
     }
 }
 
@@ -54,7 +73,7 @@ const updateAuthor = async (req, res, next) => {
             countOfAudioBook, period, bio, creativity, region})
         res.status(201).json({msg:"Author updated"})
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
     }
 }
 
@@ -70,7 +89,7 @@ const deleteAuthor = async (req, res, next) => {
          await AuthorMdel.findByIdAndDelete(id)
         res.status(201).json({msg:"Author deleted"})
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
     }
 }
 
@@ -78,6 +97,7 @@ const deleteAuthor = async (req, res, next) => {
 
 module.exports = {
     getAllAuthors,
+    search,
     addAuthor,
     getOneAuthor,
     updateAuthor,

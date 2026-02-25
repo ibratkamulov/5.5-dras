@@ -1,14 +1,32 @@
 const BookMdel = require("../schema/book.schema")
 
 
+
 const getAllBooks = async (req, res, next) => {
     try {
-        const books = await BookMdel.find()
+        const books = await BookMdel.find().populate("author", "fulName -_id")
         res.status(200).json(books)
     } catch (error) {
-        res.status(500).json({ msg: error.message })
+        next(error)
     }
 }
+
+const searchBook = async (req, res, next) => {
+    try {
+        const {q} = req.query;
+        const books = await BookMdel.find({
+            $or: [
+                { title: { $regex: q, $options: "i" } },     
+                { genre: { $regex: q, $options: "i" } },       
+                { period: { $regex: q, $options: "i" } }
+            ]
+        })
+        res.status(200).json(books)
+    } catch (error) {
+        next(error)
+    }
+}
+
 
 const addBook = async (req, res, next) => {
     try {
